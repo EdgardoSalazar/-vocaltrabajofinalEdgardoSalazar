@@ -1,81 +1,121 @@
-# Plantilla de WebApp con React JS y Flask API
+# 🤟 +Vocal - Guía Completa de Usuarios de Prueba y Documentación de API
 
-Construye aplicaciones web usando React.js para el front end y python/flask para tu API backend.
+Este repositorio contiene el núcleo lógico de **+Vocal**, una plataforma educativa diseñada para enseñar lengua de señas con enfoque regional y gramatical, permitiendo la inclusión real en servicios de atención al público.
 
-- La documentación se puede encontrar aquí: https://4geeks.com/docs/start/react-flask-template
-- Aquí hay un video sobre [cómo usar esta plantilla](https://www.youtube.com/watch?v=qBz6Ddd2m38)
-- Integrado con Pipenv para la gestión de paquetes.
-- Despliegue rápido a Render [en solo unos pocos pasos aquí](https://4geeks.com/es/docs/start/despliega-con-render-com).
-- Uso del archivo .env.
-- Integración de SQLAlchemy para la abstracción de bases de datos.
+---
 
-### 1) Instalación:
+## 📋 Tabla de Contenidos
+- [Usuarios de Prueba](#-usuarios-de-prueba)
+- [Todos los Comandos Disponibles](#-todos-los-comandos-disponibles)
+- [Verificación de Datos](#-verificación-de-datos)
+- [Listado completo de rutas - Sistema educativo LSE](#-listado-completo-de-rutas---sistema-educativo-lse)
+- [Flujo de Trabajo (Workflow)](#-flujo-de-trabajo-workflow)
 
-> Si usas Github Codespaces (recomendado) o Gitpod, esta plantilla ya vendrá con Python, Node y la base de datos Posgres instalados. Si estás trabajando localmente, asegúrate de instalar Python 3.10, Node.
+---
 
-Se recomienda instalar el backend primero, asegúrate de tener Python 3.10, Pipenv y un motor de base de datos (se recomienda Posgres).
+## 👥 Usuarios de Prueba
 
-1. Instala los paquetes de python: `$ pipenv install`
-2. Crea un archivo .env basado en el .env.example: `$ cp .env.example .env`
-3. Instala tu motor de base de datos y crea tu base de datos, dependiendo de tu base de datos, debes crear una variable DATABASE_URL con uno de los valores posibles, asegúrate de reemplazar los valores con la información de tu base de datos:
+La semilla crea **9 usuarios** con diferentes roles para testear el ecosistema. Todos comparten la misma contraseña: **`Password123!`**
 
-| Motor     | DATABASE_URL                                        |
-| --------- | --------------------------------------------------- |
-| SQLite    | sqlite:////test.db                                  |
-| MySQL     | mysql://username:password@localhost:port/example    |
-| Postgres  | postgres://username:password@localhost:5432/example |
+| # | Rol | Nombre | Email | Puntos | Admin | Trial |
+|---|-----|--------|-------|--------|-------|-------|
+| 1 | 👑 **Admin** | Admin Señas | admin1@lenguaseñas.com | 5000 | ✅ Sí | N/A |
+| 2 | 👑 **Admin** | Admin Inclusivo | admin2@lenguaseñas.com | 3500 | ✅ Sí | N/A |
+| 3 | 👨‍🏫 **Teacher** | María Sordomuda | maria.sordomuda@example.com | 1200 | ❌ No | N/A |
+| 4 | 👩‍🏫 **Teacher** | Carlos Intérprete | carlos.interprete@example.com | 950 | ❌ No | N/A |
+| 5 | 🧑‍🎓 **Student** | Ana Aprende | ana.aprende@example.com  | 450 | ❌ No | N/A |
+| 6 | 👨‍🎓 **Student** | Miguel Silente | miguel.silente@example.com | 220 | ❌ No | N/A |
+| 7 | 🆓 **Demo** | Pedro DemoSeñas | pedro.demo@lenguaseñas.com | 0 | ❌ No | 4 días |
+| 8 | 🆓 **Demo** | María DemoSeñas | maria.demo@lenguaseñas.com | 0 | ❌ No | 1 día |
+| 9 | ⚰️ **Inactivo** | Usuario Inactivo | deleted@lenguaseñas.com | 100 | ❌ No | N/A |
 
-4. Migra las migraciones: `$ pipenv run migrate` (omite si no has hecho cambios en los modelos en `./src/api/models.py`)
-5. Ejecuta las migraciones: `$ pipenv run upgrade`
-6. Ejecuta la aplicación: `$ pipenv run start`
+---
 
-> Nota: Los usuarios de Codespaces pueden conectarse a psql escribiendo: `psql -h localhost -U gitpod example`
+## 🚀 Todos los Comandos Disponibles
 
-### Deshacer una migración
+### Comandos de Reset y Datos
+| Comando | Descripción |
+|---------|-------------|
+| `pipenv run reset-db` | **Reset completo**: migrate + upgrade + seed (Limpieza total) |
+| `pipenv run seed` | Ejecuta solo la semilla (repuebla datos sin migrar) |
+| `pipenv run insert-test-data` | Comando alternativo para insertar datos de prueba |
 
-También puedes deshacer una migración ejecutando
+### Comandos de Migraciones
+| Comando | Descripción |
+|---------|-------------|
+| `pipenv run init` | Inicializa migraciones (solo primera vez) |
+| `pipenv run migrate` | Crea una nueva migración detectando cambios en modelos |
+| `pipenv run upgrade` | Aplica todas las migraciones pendientes a la base de datos |
+| `pipenv run downgrade` | Revierte la última migración aplicada |
 
-```sh
-$ pipenv run downgrade
-```
+### Comandos del Servidor y Utilidades
+| Comando | Descripción |
+|---------|-------------|
+| `pipenv run start` | Inicia el servidor Flask en puerto **3001** |
+| `pipenv run flask shell` | Abre el shell interactivo de Flask |
+| `pipenv run flask db history` | Muestra el historial cronológico de cambios |
 
-### Población de la tabla de usuarios en el backend
+---
 
-Para insertar usuarios de prueba en la base de datos, ejecuta el siguiente comando:
+## ✅ Verificación de Datos
 
-```sh
-$ flask insert-test-users 5
-```
+### Verificar Usuarios mediante Shell
+Para asegurar que los 9 usuarios fueron cargados correctamente:
+1. Ejecuta: `pipenv run flask shell`
+2. En la consola: `from api.models import User; print(User.query.all())`
 
-Y verás el siguiente mensaje:
+---
 
-```
-    Creating test users
-    test_user1@test.com created.
-    test_user2@test.com created.
-    test_user3@test.com created.
-    test_user4@test.com created.
-    test_user5@test.com created.
-    Users created successfully!
-```
+# ✅ LISTADO COMPLETO DE RUTAS - SISTEMA EDUCATIVO LSE
 
-### **Nota importante para la base de datos y los datos dentro de ella**
+**Base URL:** `/api`
 
-Cada entorno de Github Codespace tendrá **su propia base de datos**, por lo que si estás trabajando con más personas, cada uno tendrá una base de datos diferente y diferentes registros dentro de ella. Estos datos **se perderán**, así que no pases demasiado tiempo creando registros manualmente para pruebas, en su lugar, puedes automatizar la adición de registros a tu base de datos editando el archivo ```commands.py``` dentro de la carpeta ```/src/api```. Edita la línea 32 de la función ```insert_test_data``` para insertar los datos según tu modelo (usa la función ```insert_test_users``` anterior como ejemplo). Luego, todo lo que necesitas hacer es ejecutar ```pipenv run insert-test-data```.
+---
 
-### Instalación manual del Front-End:
+## 1. AUTENTICACIÓN Y USUARIOS
+| Método | Ruta | Descripción | Acceso |
+|--------|------|-------------|--------|
+| POST | `/register` | Registrar nuevo usuario demo | Público |
+| POST | `/login` | Iniciar sesión (Retorna JWT) | Público |
+| GET | `/protected` | Verificar token y obtener datos del usuario | Autenticado |
+| POST | `/delete-my-account` | Desactivación lógica de cuenta | Autenticado |
+| GET | `/users` | Listar usuarios (según permisos) | Admin, Teacher |
+| DELETE | `/users/<user_id>` | Eliminar usuario definitivamente | Solo Admin |
 
--   Asegúrate de estar usando la versión 20 de node y de que ya hayas instalado y ejecutado correctamente el backend.
+## 2. CURSOS Y MÓDULOS
+| Método | Ruta | Descripción | Acceso |
+|--------|------|-------------|--------|
+| GET | `/courses-public` | Listar catálogo de cursos activos | Público |
+| POST | `/courses-private` | Crear nuevo curso educativo | Admin, Teacher |
+| POST | `/modules-private` | Crear nuevo módulo dentro de un curso | Admin, Teacher |
+| DELETE | `/modules-private/<module_id>` | Eliminar módulo | Admin, Teacher |
 
-1. Instala los paquetes: `$ npm install`
-2. ¡Empieza a codificar! inicia el servidor de desarrollo de webpack `$ npm run start`
+## 3. LECCIONES Y MULTIMEDIA
+| Método | Ruta | Descripción | Acceso |
+|--------|------|-------------|--------|
+| GET | `/lessons-private` | Listar todas las lecciones y gramática | Autenticado |
+| POST | `/lessons-private` | Cargar nueva lección (Video/Señas) | Admin, Teacher |
+| POST | `/multimedia-resources` | Subir nuevo recurso de interpretación | Admin, Teacher |
 
-## ¡Publica tu sitio web!
+## 4. GAMIFICACIÓN Y COMPRAS
+| Método | Ruta | Descripción | Acceso |
+|--------|------|-------------|--------|
+| GET | `/points-ranking` | Ver tabla de posiciones global | Autenticado |
+| POST | `/purchases-private` | Procesar transacción (Stripe/Gratis) | Autenticado |
+| POST | `/stripe-webhook` | Procesar eventos automáticos de Stripe | Público (Firma Stripe) |
 
-Esta plantilla está 100% lista para desplegarse con Render.com y Heroku en cuestión de minutos. Por favor, lee la [documentación oficial al respecto](https://4geeks.com/docs/start/deploy-to-render-com).
+---
 
-### Contribuyentes
+## 🔄 Flujo de Trabajo (Workflow)
 
-Esta plantilla fue construida como parte del [Coding Bootcamp](https://4geeksacademy.com/us/coding-bootcamp) de 4Geeks Academy por [Alejandro Sanchez](https://twitter.com/alesanchezr) y muchos otros contribuyentes. Descubre más sobre nuestro [Curso de Desarrollador Full Stack](https://4geeksacademy.com/us/coding-bootcamps/part-time-full-stack-developer) y [Bootcamp de Ciencia de Datos](https://4geeksacademy.com/us/coding-bootcamps/datascience-machine-learning).
+Para entender cómo opera **+Vocal**, el ciclo de vida de un usuario es el siguiente:
 
-Puedes encontrar otras plantillas y recursos como este en la [página de github de la escuela](https://github.com/4geeksacademy/).
+1.  **Registro:** El usuario se registra como perfil `Demo` (Acceso limitado).
+2.  **Exploración:** Accede a las rutas `-public` para ver el catálogo disponible.
+3.  **Conversión:** Realiza una compra vía `/purchases-private`. El `Stripe-Webhook` detecta el pago exitoso y actualiza su rol a `Student`.
+4.  **Aprendizaje:** El estudiante consume lecciones y módulos. Al completar cada uno, el endpoint `/user-points` le asigna puntaje basado en su desempeño.
+5.  **Competencia:** El usuario escala en el `/points-ranking` y desbloquea insignias en `/achievements`.
+6.  **Certificación:** Al completar el flujo, el usuario está capacitado para actuar como intérprete en contextos regionales específicos.
+
+***
+*Documentación generada para el equipo de desarrollo de +Vocal.*
